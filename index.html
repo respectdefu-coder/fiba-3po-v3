@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="用交互式球场演练 FIBA 三人执裁的吹罚、报告、换位和恢复比赛。">
+<title>三哨换位 V3.0｜FIBA 三人执裁演练</title>
+<style>
+:root{color-scheme:light;--paper:#f4f5f1;--ink:#172625;--muted:#506460;--line:#d5dfd9;--green:#176453;--board:#102b28;--mint:#a6f2d1;--r1:#f8c05c;--r2:#8acbff;--r3:#ffa8a5;font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #278d77;outline-offset:3px}a{color:var(--green)}[hidden]{display:none!important}
+.wrap{width:min(1280px,calc(100% - 72px));margin:auto}.top{border-bottom:1px solid var(--line)}.mast{height:55px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750}.brand svg{width:27px;height:27px;color:var(--green)}.edition{color:var(--muted);font-size:12px;letter-spacing:.04em}.intro{display:flex;align-items:end;justify-content:space-between;gap:22px;padding:27px 0 23px}.intro h1{font-size:clamp(37px,5vw,64px);line-height:1.06;letter-spacing:-.055em;margin:0 0 9px;font-weight:850}.intro p{color:var(--muted);margin:0;font-size:14px;line-height:1.65}.counter{display:flex;align-items:baseline;gap:6px;white-space:nowrap;color:var(--green);padding-bottom:2px;font-size:13px}.counter strong{font:700 39px/1 ui-monospace,monospace;letter-spacing:-.1em;margin-right:3px}
+.settings{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:14px 16px;background:#e8eee9;border-block:1px solid #dbe5de}.field label{display:block;font-size:12px;font-weight:750;color:#3d5951;margin-bottom:6px}.field select{width:100%;min-height:40px;border:1px solid #c4d4cb;border-radius:5px;background:#fff;color:var(--ink);padding:7px 9px;font-size:14px}.casebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:53px;padding:9px 0;font-size:13px}.casebar b{color:var(--green);margin-right:8px;font:700 13px ui-monospace,monospace}.casebar select{border:1px solid #c4d4cb;border-radius:5px;background:#fff;color:var(--ink);padding:5px 8px;font-size:13px}.casebar label{color:var(--muted);margin-right:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(325px,1fr);gap:18px;align-items:stretch}.visual{min-width:0;display:flex;flex-direction:column;background:var(--board);color:white;border-radius:9px;overflow:hidden}.visual-head{padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #34524b}.visual-head h2{margin:0;font-size:14px}.view-status{font-size:12px;color:var(--mint)}.view-status::before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:6px;vertical-align:2px}.diagram{flex:1;display:grid;place-items:center;position:relative;background-color:#112e29;background-image:radial-gradient(#3c625770 1px,transparent 1px);background-size:16px 16px}.diagram svg{display:block;width:100%;height:clamp(340px,37vw,478px);overflow:hidden}.court-floor{fill:#1b4136}.court-paint{fill:#225344}.court-lines{fill:none;stroke:#83ac96;stroke-width:1.35}.court-hoop{fill:none;stroke:#f8c05c;stroke-width:2.2}.court-caption{font-size:13px;fill:#d2e5dc;paint-order:stroke;stroke:#173a31;stroke-width:4;stroke-linejoin:round}.court-muted{fill:#a8c8ba;font-size:13px}.court-side{fill:#b3d3c4;font-size:12px;letter-spacing:.12em}.court-tag{fill:#173a31;stroke:#5d8b79;stroke-width:1}.ref-number{fill:#142b27;font:800 15px ui-monospace,monospace;text-anchor:middle;dominant-baseline:central}.ref-role{fill:#fff;font-size:15px;font-weight:750;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#102b28;stroke-width:5;stroke-linejoin:round}.track{fill:none;stroke-width:2.6;stroke-dasharray:6 5}.ghost{fill:#163b31;stroke-width:1.7;stroke-dasharray:3 2}.event-label{fill:#ffdfb1;font-weight:750;font-size:13px;paint-order:stroke;stroke:#142f2a;stroke-width:4}.diagram-key{display:flex;gap:15px;flex-wrap:wrap;padding:7px 18px 11px;font-size:12px;color:#c5dcd3}.diagram-key span{display:inline-flex;align-items:center;gap:6px}.key-line{width:20px;border-top:2px dashed #c5dcd3}.key-origin{width:10px;height:10px;border:1px dashed #c5dcd3;border-radius:50%}.key-call{width:8px;height:8px;transform:rotate(45deg);border:1px solid #ffcc80}
+.playbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-top:1px solid #34524b}.controls{display:flex;gap:6px;flex-wrap:wrap}.controls button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:5px 10px;border:1px solid #55776b;border-radius:5px;background:#1b3a33;color:#e6f4ed;font-size:13px}.controls button:hover:not(:disabled){background:#2d5347}.controls button:disabled{opacity:.4}.controls .primary{background:var(--mint);border-color:var(--mint);color:#12392d;font-weight:750}.controls .primary:hover{background:#ccfae6}.controls svg{width:13px;height:13px}.step-readout{color:#c5dcd3;font:13px ui-monospace,monospace;white-space:nowrap}.step-readout strong{color:#fff}
+.notes{background:#fff;border:1px solid var(--line);border-radius:9px;padding:17px 18px;min-width:0}.notes h2{font-size:17px;margin:0}.notes-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.refcode{white-space:nowrap;color:var(--green);font-size:11px}.steps{list-style:none;margin:14px 0 12px;padding:0;display:grid;gap:5px}.steps button{display:flex;align-items:center;gap:9px;text-align:left;width:100%;min-height:33px;padding:4px 7px;border:1px solid transparent;border-radius:4px;background:transparent;color:#435c54;font-size:13px}.steps button:hover{background:#f0f5f1}.steps button[aria-current="step"]{color:#164f41;background:#e4f3eb;border-color:#c5e4d4;font-weight:750}.steps .step-num{font:700 12px ui-monospace,monospace;flex:none;width:25px;padding:4px 0;text-align:center;border-radius:3px;background:#eef2ef}.steps [aria-current="step"] .step-num{background:#176453;color:white}.step-detail{border-top:1px solid var(--line);padding-top:12px}.step-detail h3{margin:0 0 6px;font-size:16px}.step-detail p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.ref-list{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px}.ref-list li{display:grid;grid-template-columns:22px 1fr;align-items:start;gap:7px;font-size:12px;line-height:1.6}.badge{width:21px;height:21px;display:grid;place-items:center;border-radius:50%;font:800 11px ui-monospace,monospace;color:#172625}.outcome{margin-top:13px;padding-top:10px;border-top:1px solid var(--line)}.outcome h3{margin:0 0 7px;font-size:12px;color:var(--green)}.outcome ul{padding:0;margin:0;list-style:none;display:flex;gap:7px;flex-wrap:wrap}.outcome li{display:flex;align-items:center;gap:4px;font-size:11px;color:#465b55}.outcome .badge{width:17px;height:17px;font-size:10px}.foot{padding:14px 0 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;line-height:1.6}.foot p{margin:0}.foot a{white-space:nowrap}
+.intro{padding-block:20px 18px}.diagram svg{height:clamp(340px,35vw,440px)}.ref-list li{font-size:13px}.counter strong{font-family:"Cascadia Mono",Consolas,monospace}
+@media(max-width:950px){.wrap{width:calc(100% - 36px)}.layout{grid-template-columns:minmax(0,1.6fr) minmax(285px,1fr);gap:12px}.notes{padding:14px}.playbar{flex-wrap:wrap}}
+@media(max-width:730px){.wrap{width:calc(100% - 28px)}.intro{align-items:start}.counter strong{font-size:29px}.settings{grid-template-columns:1fr;gap:9px}.layout{grid-template-columns:1fr}.diagram svg{height:auto;min-height:270px}.visual-head,.diagram-key{padding-inline:12px}.edition{font-size:11px}}
+
+.brand small,#quiz{background:#176453;color:white;border-radius:5px;padding:4px 8px;font-size:12px}
+.tools{display:flex;align-items:center;gap:8px}.tools button,#modal button,#speed{font:inherit;font-size:13px;border:1px solid #bbcdc5;background:white;color:var(--green);border-radius:5px;padding:6px 11px}
+.visual .tools button,#speed{background:#1b3a33;border-color:#53756a;color:#dcfff0}
+.tools button:hover,#modal button:hover,.visual button[aria-pressed=true],#modal button.primary{background:var(--mint);color:#102b28}
+#seek{width:calc(100% - 30px);margin:0 15px;accent-color:#98eccc;cursor:pointer;height:16px}
+.playbar{border:0;padding:7px 14px 12px}#speed{margin-left:auto}
+#why{font-size:13px;line-height:1.65;background:#eff6f2;color:#255247;padding:10px;margin:12px 0 0;border-radius:6px}
+#modal{width:min(900px,94vw);border:none;border-radius:12px;color:var(--ink);padding:24px}
+#modal::backdrop{background:#051c19b8}#close{float:right}#modal h2{margin:0 0 12px;font-size:20px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair svg{width:100%;background:var(--board);border-radius:8px}
+#modal select{padding:8px;margin:8px;border:1px solid var(--line);border-radius:4px}
+#modal p{font-size:14px;line-height:1.7}#hint{color:var(--mint)}
+@media(min-width:960px){
+.wrap{width:min(1510px,96%)}
+.mast{height:49px}.settings{padding:8px 14px;gap:18px}.field select{min-height:34px;padding:5px}.field label{margin-bottom:3px}
+.casebar{min-height:42px;padding:4px 0;margin:0}
+.layout{height:clamp(524px,calc(100dvh - 180px),860px);grid-template-columns:1.9fr minmax(351px,1fr)}
+.notes{overflow:auto;padding:13px 16px}.steps{margin:8px 0;gap:2px}.steps button{min-height:29px;padding:3px 8px}
+.visual-head{padding:8px 14px}.diagram{min-height:0}.diagram svg{position:absolute;height:100%;width:100%}
+.diagram-key{padding-block:5px;gap:12px}.ref-list{gap:6px}
+}
+#board:fullscreen,.teaching #board{width:100vw;height:100dvh;padding:10px;background:#e8eee9}
+.teaching #board{position:fixed;inset:0;z-index:10}
+@media(max-width:730px){.edition,.visual-head h2{display:none}.pair{grid-template-columns:1fr}.tools{gap:4px}.tools button{padding:5px}.diagram-key{gap:6px}}
+
+#tabs{display:flex;gap:18px;overflow:auto}#tabs button,#indexBtn{font:inherit;font-size:13px;border:0;background:none;padding:10px 2px;color:#506460;white-space:nowrap}
+#tabs button[aria-pressed=true]{border-bottom:3px solid var(--green);color:var(--green);font-weight:bold}
+#indexBtn{color:var(--green)}.settings{border-radius:7px}.casebar{flex-wrap:wrap}.field{min-width:0}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.grid button{padding:10px 0}
+@media(min-width:960px){.layout{height:clamp(486px,calc(100dvh - 220px),920px)}.settings{grid-template-columns:1fr 1.45fr 1fr}.mast{height:44px}.casebar{min-height:40px}.diagram-key{font-size:11px}}
+#modal select{max-width:96%}.notes{scrollbar-width:thin}.notes-head{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap mast"><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="26" height="24" rx="3"/><path d="M16 4v24M3 11h6v10H3m26-10h-6v10h6"/><circle cx="16" cy="16" r="4"/></svg>三哨换位 <small>V3.0</small></div><div class="tools"><span class="edition">FIBA 3PO　/　手册 v3.0</span><button id="quiz">随机考核</button><button id="wide">全屏教学</button></div></div></header>
+<main class="wrap">
+<nav id="tabs" aria-label="演练模块"></nav>
+<section class="settings">
+<div class="field"><label for="topic">演练主题</label><select id="topic"></select></div>
+<div class="field"><label for="item">情形与初始站位</label><select id="item"></select></div>
+<div class="field"><label for="spot">发球位置 / 适用条件</label><select id="spot"></select></div>
+</section>
+<div class="casebar"><span><b id="caseId"></b><span id="caseTitle"></span></span><button id="indexBtn">手册图索引　60–95 ↗</button></div>
+  <div class="layout" id="board">
+    <section class="visual" aria-labelledby="courtHeading"><div class="visual-head"><h2 id="courtHeading">球场战术板</h2><div class="tools"><button id="zone" aria-pressed="false">责任区</button><button id="compare">站位对比</button><button id="exit" hidden>退出教学</button></div><span id="viewStatus" class="view-status"></span></div>
+      <div class="diagram"><svg id="court" viewBox="0 0 650 525" role="img" aria-labelledby="svgTitle svgDesc">
+        <title id="svgTitle">FIBA 三人裁判站位</title><desc id="svgDesc"></desc>
+        <defs>
+          <g id="halfFloor"><rect class="court-floor" x="132" y="50" width="392" height="420"/><rect class="court-paint" x="132" y="191.4" width="162.4" height="137.2"/><g class="court-lines"><path d="M365 44V50M365 470V476M524 50H132V470H524M132 191.4H294.4V328.6H132M294.4 209.6a50.4 50.4 0 0 1 0 100.8M132 75.2H215.7A189 189 0 0 1 215.7 444.8H132"/><path d="M294.4 209.6a50.4 50.4 0 0 0 0 100.8" stroke-dasharray="5 5" opacity=".55"/><path d="M176.1 225a35 35 0 0 1 0 70H165.6m10.5-70h-10.5M165.6 234.8v50.4"/></g><circle class="court-hoop" cx="176.1" cy="260" r="6.3"/></g>
+          <marker id="directionArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0l10 5-10 5z" fill="#a6f2d1"/></marker>
+          <marker id="arrow1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--r1)"/></marker>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--r2)"/></marker>
+          <marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l10 5-10 5z" fill="var(--r3)"/></marker>
+        </defs>
+        <use href="#halfFloor"/><g id="otherHalf" hidden><use href="#halfFloor" transform="translate(1048 0) scale(-1 1)"/><path d="M524 209.6a50.4 50.4 0 0 1 0 100.8" class="court-lines"/></g>
+        <path class="court-lines" d="M524 44V476M524 209.6a50.4 50.4 0 0 0 0 100.8"/>
+        <text x="233" y="29" text-anchor="middle" class="court-side">技术台对侧</text>
+        <text x="233" y="488" text-anchor="middle" class="court-side">技术台一侧</text>
+        <g aria-hidden="true"><path class="court-lines" d="M145 260h19m137-18h21m-24-97 17-14m126-81v-9"/><g class="court-caption"><text x="153" y="247">篮筐</text><text x="325" y="246">罚球线</text><text x="318" y="131">三分线</text><text x="428" y="36">边线</text><text x="533" y="193">中线</text><text x="111" y="281" transform="rotate(-90 111 281)">端线</text></g></g>
+        <g transform="translate(524 493)"><rect class="court-tag" x="-45" width="90" height="24" rx="4"/><path d="M-32 8h12v7h-12zm2 9h8" stroke="#a6f2d1" fill="none"/><text class="court-muted" x="9" y="16" text-anchor="middle">技术台</text></g>
+        <g id="direction" fill="none" stroke="#a6f2d1" opacity=".75"><path id="directionLine" marker-end="url(#directionArrow)"/><text id="directionLabel" stroke="none" fill="#a6f2d1" text-anchor="middle" font-size="12"></text></g>
+        <g id="areas"></g><g id="tracks"></g><g id="courtEvent"></g><g id="refs"></g><g id="face" fill="#b2ffe0"><path d="M-6 0H6L0 9Z"/></g>
+<g id="ball" stroke="#492610" stroke-width="1.4"><circle r="9" fill="#ff9036" stroke="#fff1d9"/><path d="M-9 0H9M0-9V9M-6-6Q0 0-6 6M6-6Q0 0 6 6" fill="none"/></g>
+      </svg></div>
+      <div class="diagram-key"><span><i class="key-call"></i>吹罚或恢复点</span><span><i class="key-origin"></i>移动起点</span><span><i class="key-line"></i>本步路线</span><span>颜色随编号，标签随角色</span><span id="hint"></span></div>
+      <input aria-label="演练进度" id="seek" type="range" min="0" max="400" value="0">
+<div class="playbar"><div class="controls">
+        <button id="prev" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>上一步</button>
+        <button id="next" type="button">下一步<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+        <button id="play" type="button" class="primary"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><span id="playText">播放</span></button>
+        <button id="pause" type="button"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z"/></svg>暂停</button>
+      </div><select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><div class="step-readout" id="readout"></div></div>
+    </section>
+    <section class="notes" aria-labelledby="notesHeading"><div class="notes-head"><h2 id="notesHeading">换位流程</h2><a class="refcode" id="refCode" target="_blank" rel="noopener" title="打开手册对应页"></a></div><ol class="steps" id="steps"></ol><div class="step-detail" aria-live="polite" aria-atomic="true"><h3 id="stepTitle"></h3><p id="stepSummary"></p><ul class="ref-list" id="refList"></ul></div><div class="outcome" id="outcome" hidden><h3>最终角色</h3><ul id="finalList"></ul></div><p id="why"></p></section>
+  </div>
+  <footer class="foot"><p>非官方教学演练。空格播放或暂停，← → 切换步骤。路线、球路和责任区为教学示意。发球点及覆盖区域随实际吹罚地点和比赛恢复方式调整。</p><div><a href="https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf#page=29" target="_blank" rel="noopener">FIBA 2026 规则 ↗</a>　<a href="https://krepsinioteisejas.lt/wp-content/uploads/2026/10/FIBA_Referee_Manual_Basic_3PO_v3_0_Oct2026_en.pdf" target="_blank" rel="noopener">FIBA 三人执裁手册 v3.0 ↗</a></div></footer>
+</main><dialog id="modal"><button id="close" aria-label="关闭">×</button><div id="content"></div></dialog>
+<script>
+const byId = (id) => document.getElementById(id);
+const roles = ['L', 'T', 'C'];
+const name = { L: '前导', T: '追踪', C: '中央' };
+const refereeName = (role) => `${roles.indexOf(role) + 1} 号`;
+const color = (role) => `var(--r${roles.indexOf(role) + 1})`;
+const pad = (number) => String(number).padStart(2, '0');
+const flip = (side) => side === 'table' ? 'opposite' : 'table';
+const sideName = (side) => side === 'table' ? '技术台侧' : '技术台对侧';
+const point = (x, y) => ({ x, y });
+const sideY = (side, top) => side === 'table' ? 520 - top : top;
+const position = (role, side, reverse = false) => {
+  const x = { L: 106, T: 435, C: 294 }[role];
+  return { role, side, x: reverse ? 1048 - x : x, y: sideY(side, role === 'L' ? 164 : 73) };
+};
+const place = (mapping, strongSide, reverse = false) => Object.fromEntries(roles.map((ref) => {
+  const role = mapping[ref];
+  return [ref, position(role, role === 'C' ? flip(strongSide) : strongSide, reverse)];
+}));
+// Number order in each string is always 1, 2, 3.
+const codes='CTL LCT TLC LTC LTC LCT LCT LTC CTL TLC LCT TLC TCL LTC TLC LTC LCT LCT LCT LTC TCL TLC LCT TLC CLT TLC TCL TLC TLC TCL TLC TLC CTL CTL CLT CLT'.split(' ');
+const mapOf=str=>Object.fromEntries(roles.map((r,i)=>[r,str[i]]));
+const who=(state,role)=>roles.find(r=>state[r].role===role);
+const opp='opposite',tab='table',left=point(176,260),right=point(872,260);
+const topics=[
+ ['防守犯规 · 前场发球','防守犯规 · 罚球','进攻犯规 · 新后场发球','防守方出界','进攻方出界','防守方故意脚踢球'],
+ ['双哨 · 前场发球','双哨 · 罚球','后场犯规 · 另一端罚球'],
+ ['进攻违例','争球 · 交替拥有','技术犯规','特殊接触犯规','投中加罚','暂停后恢复'],
+ ['最后一罚','全场紧逼','前场轮转','快攻转换']];
+const lessons=[
+ ['走步','两次运球','非法回场','8 秒违例','24 秒违例'],
+ ['箭头指向原进攻方','箭头指向原防守方'],
+ ['防守队员技术犯规 · 进攻方控球'],
+ ['干扰比赛犯规 · Disruptive','恶劣犯规 · Flagrant','取消比赛资格 · 队员接触'],
+ ['两分命中并加罚一次','三分命中并加罚一次'],
+ ['命中后暂停 · 前场技术台侧','命中后暂停 · 前场对侧','命中后暂停 · 留在后场','出界后暂停 · 同侧前移'],
+ ['命中 · 端线发球','不中 · 防守篮板','不中 · 进攻篮板'],
+ ['多人留在后场','突破紧逼后推进'],
+ ['强侧转弱侧 · 前导发起'],
+ ['防守抢断 · 快速推进']];
+const pool=[];
+function add(group,topic,label,data){pool.push({group,topic,label,...data})}
+for(let n=60;n<=95;n++){
+ const k=(n-60)%6,dbl=[66,78].includes(n-k),across=n>=90,rev=n>=84&&!across;
+ const caller=(dbl?'CTLLCL':n<84?'LTLTCC':'LLTTCC')[k];
+ const centre=(dbl?[opp,tab,opp,tab,opp,tab]:n<84?[opp,opp,tab,tab,tab,opp]:[opp,tab,opp,tab,tab,opp])[k];
+ const pair=dbl?['TC','TC','TL','TL','LC','LC'][k]:caller;
+ const free=n>=72&&n<=83||across;
+ const group=dbl||across?1:0,topic=across?2:rev?2:free?1:0;
+ const label='图 '+n+'　'+[...pair].map(r=>refereeName(r)+name[r]).join('＋')+' · 中央在'+sideName(centre);
+ add(group,topic,label,{n,caller,pair,centre,free,across,rev,code:codes[n-60],foul:true,base:!free&&caller!=='T'&&![66].includes(n)});
+}
+for(let topic=3;topic<6;topic++)for(const caller of roles)for(const centre of [tab,opp]){
+ const rev=topic===4;
+ add(0,topic,refereeName(caller)+name[caller]+'吹罚 · 中央在'+sideName(centre),{caller,centre,rev,code:rev?(caller==='C'?'TCL':'TLC'):(caller==='C'?'LCT':'LTC'),base:caller==='L'})
+}
+lessons.forEach((list,j)=>list.forEach((label,k)=>add(j<6?2:3,j%6,label,{j,k})));
+function build(d,spot='auto'){
+ let {n,caller='T',centre=tab,code='LTC',foul=false,rev=false,free=false,across=false,base=false,j,k}=d;
+ let strong=flip(centre),side=caller==='C'?centre:strong,full=rev||across,rule='',page=31,explain='',active=null,report=null,edge,phase='front',desc=topics[d.group][d.topic],frames=[];
+ let state=place(mapOf('LTC'),strong),ball=point(355,138),dir=false;
+ const move=(s,r,x,y)=>({...s,[r]:{...s[r],x,y}});
+ function push(title,summary,next=state,b=ball,extra={}){
+ const lines=roles.map(r=>{
+ const a=state[r],z=next[r];
+ const job=extra.jobs?.[r];
+ const action=a.role!==z.role?name[a.role]+' → '+name[z.role]+'，转至'+sideName(z.side):'担任'+name[z.role]+'，'+(a.x===z.x&&a.y===z.y?'留在'+sideName(z.side):'移至'+sideName(z.side));
+ return action+(job?'，'+job:'')+'。'
+ });
+ frames.push({title,summary,state:next,ball:b,lines,directionChanged:dir,phase,...extra});state=next;ball=b
+ }
+ const start=(msg,b=ball)=>push('确认初始站位',msg,state,b);
+ const finish=()=>({frames,final:state,caller,full,active,report,diagram:n,caseLabel:desc,rule,page,explain,edge,side,free});
+ const setRule=(art,p,s)=>{rule='规则 '+art;page=p;explain=s};
+ const roster=(s,code,right=false)=>place(mapOf(code),s,right);
+ function inbound(next,back=false,outer=false,x=347,advance=false,afterGoal=false){
+ const y=sideY(side,outer?62:184);
+ edge=base?point(132,y):point(x,sideY(side,50));
+ const r=who(next,base&&!back?'L':'T');active=r;
+ const ready=base?move(next,r,106,sideY(side,outer?100:146)):move(next,r,x+(dir?-34:34),sideY(side,30));
+ const loc=(back?'后场':'前场')+(base?'端线':'边线');
+ phase=back?'back':'boundary';
+ const hold=base?point(105,y):point(x,sideY(side,28));
+ push('就位 · '+loc,refereeName(r)+'在'+sideName(side)+(afterGoal?'观察端线发球，通常无需递球。':'管理发球。')+(base&&!back?(outer?'前导站在篮筐与发球点之间。':'前导站在发球点外侧。'):'前导和追踪在发球侧。'),ready,hold,{event:edge,eventText:'发球点',jobs:{[r]:afterGoal?'观察发球人':'确认发球地点和方向'}});
+ push(afterGoal?'端线发球':'递交球与掷入',afterGoal?'对方可在端线后移动。追踪等待球进入场内。':'裁判交球后开始五秒计数。球在场内被合法触及时按规则开表。',state,edge,{event:edge,eventText:'发球点',jobs:{[r]:'观察界线和掷球动作',...(base&&!back?{[who(state,'T')]:'同步开表手势'}:{})}});
+ const live=base?point(246,sideY(side,174)):point(x+(dir?48:-48),sideY(side,152));
+ push('场内接球',j===1?'掷球入界结束，反转交替拥有箭头。':back?'追踪保持在球后，中央协助覆盖，新前导领先推进。':'球进入场内，三人交接无球与持球区域。',back?state:next,live);
+ if(advance){phase='transition';push('推进至新前场','前导先到端线，中央跟进至罚球线延长线，追踪保持在球后。',roster(side,code,true),point(800,188))}
+ phase='front';push('恢复前场覆盖','确认前导与追踪同侧，中央在对侧。',advance?state:next,advance?ball:point(dir?762:286,sideY(side,167)))
+ }
+ function penalties(next,count=1,locked=false){
+ phase='free';const r=who(next,'L'),c=who(next,'C'),t=who(next,'T');active=r;
+ const x=dir?754:294;
+ push('罚球站位',(n?'示范最后一罚。':'')+'报告人到技术台对侧担任追踪。前导管理罚球，中央核对罚球次数。',next,point(dir?913:135,165));
+ for(let i=1;i<=count;i++){
+ push('交球 · 第 '+i+' 罚','中央在前导进入限制区前示意次数，球交给罚球员后放下手臂。',move(next,r,dir?894:154,211),point(x,260),{event:point(x,260),eventText:'罚球线',jobs:{[r]:'将球交给罚球员',[c]:'监督罚球员',[t]:'观察外围球员'}});
+ push(i<count?'回收球':locked?'罚球完毕':'最后一罚站位',i<count?'示例第一罚命中，前导取球。':locked?'本例罚球后仍有掷球权，不抢篮板。':'前导回端线看技术台侧篮板位，中央看罚球员和对侧篮板位，追踪观察外围。',next,i<count||locked?(dir?right:left):ball)
+ }}
+ if(j===6||j===7||j===8||j===9){
+ caller=null;full=j!==8;side=opp;code='TLC';
+ if(j===8){
+ page=20;explain='示例为阵地进攻中的轮转。前导发起，原中央升为追踪，原追踪补到中央。';
+ start('球由强侧转向弱侧，观察低位对位。');push('前导靠近篮下','先观察是否有立即投篮或突破，避免盲目轮转。',move(state,'L',106,238),point(322,384));
+ push('前导跨越篮下','原中央继续管球，原追踪向罚球线延长线收缩。',move(state,'L',106,312),point(246,390));
+ push('完成轮转',explain,roster(tab,'LCT'));return finish()
+ }
+ if(j===6){page=39;explain='最后一罚允许抢篮板。本例无罚球违例。';phase='free';start(explain,point(294,260));push(k?'球触筐':'罚球命中',k?'球触筐未中，先确认篮板球控制。':'罚球命中，准备转换。',state,left);
+ if(k===2){phase='front';push('原进攻队抢到篮板','原队继续进攻，进攻计时器重置为 14 秒。',state,point(245,267));return finish()}
+ if(!k){dir=true;base=true;inbound(move(roster(opp,code,true),'C',410,447),true,false,347,true,true);return finish()}
+ }else if(j===7){
+ page=30;explain='全场紧逼时中央留后帮助追踪。前导根据长传风险调整距离。';dir=true;phase='back';state=roster(opp,'LTC',true);state=move(move(move(state,'L',670,120),'C',435,447),'T',162,73);
+ start('后场有多对球员，进攻方向向右。',point(230,166));push('中央留后协助',explain,move(state,'L',565,105),point(312,218));if(!k)return finish();code='LTC'
+ }else{page=29;explain='快攻时新前导和新中央共同覆盖，新追踪留意身后队员。';start('原防守队即将抢断。')}
+ dir=true;phase='transition';push(j===7?'突破紧逼':'确认新球权',explain,move(move(roster(opp,code,true),'C',510,447),'T',312,73),point(552,195));phase='front';push('前场落位','前导在球前，中央保持对侧视野，追踪在球后。',roster(opp,code,true),point(810,234));return finish()
+ }
+ if(j===5){
+ setRule('17.2.4 / 29.2.5',23,'第四节剩 1:20，后场有球权的队请求暂停。命中后前移可选两侧，出界后前移须同侧。');
+ caller=null;dir=true;full=true;side=k===0||k===3?tab:opp;state=roster(k===3?tab:opp,'LTC',true);state=move(move(state,'C',454,k===3?73:447),'T',109,k===3?369:151);
+ start(explain,k===3?point(302,470):left);push('教练选择恢复地点',k===2?'保留后场端线发球，进攻时间 24 秒。':k===3?'原技术台侧出界，剩 9 秒，前移后仍为 9 秒。':'命中后选择前场发球线，进攻时间为 14 秒。');
+ base=k===2;code=k===0?'LCT':'LTC';inbound(base?state:roster(side,code,true),base,false,683,base,false);return finish()
+ }
+ if(j===0||j===1){
+ const far=j===0&&(k===2||k===3);
+ const notes=['确立中枢脚后非法移动。','结束运球后，无合法例外再次运球。','原队在前场最后触球，随后同队在后场最先触球。','球队后场连续控制活球，8 秒内未使球进入前场。','进攻计时信号响时球仍在手中，无合法投篮。'];
+ setRule(j?12:[25,24,30,28,29][k],j?19:[30,29,35,32,33][k],j?'双方牢固持球，无法在不粗野动作下取得球。按交替拥有箭头决定方向，掷球入界结束后反转箭头。':notes[k]);
+ rev=j?k===1:true;full=rev;code=rev?'TLC':'LTC';
+ if(far){phase='back';state=move(move(state,'T',728,73),'C',590,447);ball=point(k===2?553:636,114)}
+ start(explain);dir=rev;push(j?'确认交替拥有':'鸣哨与指向',d.label+'。'+(far?'对方在新前场就近发球，14 秒。':rev?'对方在新后场发球，24 秒。':'原队继续进攻。'));
+ inbound(roster(side,code,rev),rev&&!far,false,far?(k===2?553:636):347,rev&&!far);return finish()
+ }
+ if(j>=2&&j<=4){
+ foul=free=true;code='LTC';
+ if(j===2)setRule(36,45,'防守队员技术犯规。原进攻队立即罚一球，随后在停表时球所在位置附近恢复球权。');
+ if(j===3)setRule(37+k,k===2?47:46,'原违反体育运动精神犯规在 2026 年分为第 37、38 条。本例为防守队员对非投篮队员的接触，罚两球后在前场技术台对侧发球线掷入，进攻时间 14 秒。'+(k===2?'被取消资格者离场。':''));
+ if(j===4)setRule(34,42,(k?'三':'两')+'分球有效，受犯规的投篮队员加罚一球。');
+ }
+ if(n){page=52+Math.floor((n-60)/6);explain=across?'后场防守犯规达到全队犯规处罚条件，受犯队到另一端罚球，演示最后一罚。图示左右镜像。':rev?'球队控制球犯规，镜像展示新后场发球。仅在报告者需要到对侧时补位。':free?'报告者在技术台对侧担任追踪，前导管理罚球。':'报告后在技术台对侧担任中央或追踪，发球侧由前导和追踪覆盖。'}
+ else if(j===undefined)explain='按手册 §2.14 推演。发球侧由前导与追踪覆盖，中央在对侧。'+(rev&&caller==='C'?'弱侧转换采用原中央领跑方案。':'');
+ if(d.pair?.length===2)side=free?opp:caller==='C'?centre:flip(centre);
+ if(free)side=opp;
+ if(spot!=='auto'){
+ base=spot[1]!=='s';side=spot[0]==='t'?tab:opp;
+ if(side!==(caller==='C'?centre:strong)){
+ const r=mapOf(code);const swap=rev&&r[caller]==='L'?'L':'T';for(const a of roles)if(r[a]===swap||r[a]==='C')r[a]=r[a]===swap?'C':swap;
+ code=roles.map(a=>r[a]).join('')
+ }
+ explain='自选发球点，角色按发球侧重新协调。此为推演，手册原图仅作对照。'
+ }
+ const outer=spot.endsWith('o')&&spot!=='auto';
+ const whistle=state[caller].side;
+ const call=point(base?217:free&&caller==='L'?223:345,sideY(spot==='auto'?whistle:side,base?outer?69:184:113));
+ if(across)dir=false;
+ const pair=d.pair||caller;
+ start([...pair].map(r=>refereeName(r)+name[r]).join('、')+(pair.length===2?'共同鸣哨。':'负责吹罚。')+(j!==undefined?explain:across?'吹罚后受犯队将攻向右篮。':'前导和追踪同侧，中央在对侧。'),j===4?left:!foul&&d.topic!==5?(base?point(132,sideY(side,outer?62:184)):point(347,sideY(side,50))):call);
+ frames[0].event=j===4?point(k?395:253,156):ball;frames[0].eventText=foul?'吹罚点':d.topic===5?'违例点':'出界点';
+ if(pair.length===2){
+ push('同时鸣哨','两人停表，保持判罚信号，第三人观察队员。',state,ball,{jobs:Object.fromEntries([...pair].map(r=>[r,'鸣哨停表']))});
+ push('目光联系与确认','确认是同一犯规。'+(pair==='TL'?'同侧双哨按本图由前导报告。':'本例由技术台对侧的裁判报告。')+refereeName(caller)+'负责报告。')
+ }
+ if(foul){
+ report=caller;
+ push('向技术台报告',refereeName(caller)+'报告号码、犯规性质和处罚。'+(j!==undefined?explain:'另两人观察队员并准备补位。'),move(state,caller,caller==='L'?282:398,sideY(whistle,163)),ball,{report:true,jobs:{[caller]:'面向技术台报告'}})
+ }else{dir=rev;push('鸣哨并指示方向',rev?'进攻方最后触球出界，原防守方获得球权。':d.topic===5?'防守方故意用腿触球，原队继续进攻。':'防守方最后触球出界，原队继续进攻。')}
+ dir=rev||across;
+ const next=roster(side,code,dir);
+ if(free){
+ penalties(next,j===3?2:1,j===2||j===3);
+ if(j===2||j===3){base=false;inbound(next,false,false,j===2?345:365)}
+ }else{
+ let ready=next;
+ if(rev&&!foul)ready=move(move(next,who(next,'L'),754,sideY(side,94)),who(next,'C'),438,sideY(flip(side),73));
+ inbound(ready,rev,outer,347,rev)
+ }
+ return finish()
+}
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let scenario, step = 0, progress = 1, running = false, auto = false;
+let animation = 0, elapsed = 0, lastTime, paths = {};
+const court = byId('court');
+const refereeMarkup = (ref) => `<span class="badge" style="background:${color(ref)}">${roles.indexOf(ref) + 1}</span>`;
+const markerMarkup = (ref) => `<g id="marker${ref}"><circle r="19" fill="${color(ref)}" opacity=".16"/><circle r="13.5" fill="${color(ref)}" stroke="#173a31" stroke-width="1.2"/><text class="ref-number">${roles.indexOf(ref) + 1}</text><text class="ref-role" y="27"></text></g>`;
+byId('refs').innerHTML = roles.map(markerMarkup).join('');
+const markers = Object.fromEntries(roles.map((ref) => [ref, byId(`marker${ref}`)]));
+
+function route(from, to) {
+  const dx = to.x - from.x, dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
+  if (length < 1) return null;
+  const bend = from.x === 106 && to.x === 106 ? 0 : Math.min(length * .15, 38);
+  const control = point((from.x + to.x) / 2 - dy * bend / length, (from.y + to.y) / 2 + dx * bend / length);
+  const inset = Math.min(.48, 15 / Math.hypot(to.x - control.x, to.y - control.y));
+  const endpoint = point(to.x - (to.x - control.x) * inset, to.y - (to.y - control.y) * inset);
+  return { from, to, control, endpoint };
+}
+
+function renderMotion() {
+  const frame = scenario.frames[step];
+  const prior = scenario.frames[Math.max(0, step - 1)];
+  for (const ref of roles) {
+    const path = paths[ref];
+    const target = frame.state[ref];
+    const t = timed(ref,progress);
+    const x = path ? (1-t)**2 * path.from.x + 2*(1-t)*t * path.control.x + t*t * path.to.x : target.x;
+    const y = path ? (1-t)**2 * path.from.y + 2*(1-t)*t * path.control.y + t*t * path.to.y : target.y;
+    const marker = markers[ref];
+    marker.setAttribute('transform', `translate(${x} ${y})`);
+    marker.lastElementChild.setAttribute('y',y>475?-28:27);
+    marker.lastElementChild.textContent = name[t < 1 ? prior.state[ref].role : target.role];
+  }
+  updateBoard(frame);
+  const finished = step === scenario.frames.length - 1 && progress === 1;
+  byId('outcome').hidden = !finished;
+  byId('viewStatus').textContent = `${scenario.full ? '全场' : '半场'} · ${finished ? '最终站位' : step === 0 ? '初始站位' : running ? '演练中' : progress < 1 ? '已暂停' : '步骤就位'}`;
+}
+
+function renderStep() {
+  const frame = scenario.frames[step];
+  const prior = scenario.frames[Math.max(0, step - 1)];
+  paths = Object.fromEntries(roles.map((ref) => [ref, route(prior.state[ref], frame.state[ref])]));
+  plan();
+  court.setAttribute('viewBox', `0 0 ${scenario.full ? 1048 : 650} 525`);
+  byId('otherHalf').toggleAttribute('hidden', !scenario.full);
+  byId('tracks').innerHTML = roles.map((ref, index) => {
+    const path = paths[ref];
+    if (!path) return '';
+    const { from, control, endpoint } = path;
+    return `<circle class="ghost" cx="${from.x}" cy="${from.y}" r="9" stroke="${color(ref)}"/><path class="track" stroke="${color(ref)}" marker-end="url(#arrow${index + 1})" d="M${from.x} ${from.y}Q${control.x} ${control.y} ${endpoint.x} ${endpoint.y}"/>`;
+  }).join('');
+  const { event, eventText } = frame;
+  byId('courtEvent').innerHTML = event ? `<g transform="translate(${event.x} ${event.y})"><path d="M0 -7L7 0 0 7 -7 0Z" stroke="#ffd496" fill="#634c33" stroke-width="1.6"/><text class="event-label" x="12" y="-10">${eventText}</text></g>` : '';
+  byId('directionLine').setAttribute('d', frame.directionChanged ? 'M552 146h92' : 'M449 146h-78');
+  byId('directionLabel').setAttribute('x', frame.directionChanged ? 598 : 410);
+  byId('directionLabel').setAttribute('y', '135');
+  byId('directionLabel').textContent = frame.directionChanged ? '向右进攻' : '向左进攻';
+  byId('svgDesc').textContent = `${frame.title}。${frame.summary}`;
+  for (const [index, li] of Array.from(byId('steps').children).entries()) {
+    li.firstElementChild.setAttribute('aria-current', index === step ? 'step' : 'false');
+  }
+  byId('areas').innerHTML=zones();
+  const panel=document.querySelector('.notes');
+  if(panel.scrollHeight>panel.clientHeight)panel.scrollTop=step===0?0:Math.max(0,byId('stepTitle').getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop-panel.clientHeight*.42);
+  byId('stepTitle').textContent = frame.title;
+  byId('stepSummary').textContent = frame.summary;
+  byId('refList').innerHTML = roles.map((ref, index) => `<li>${refereeMarkup(ref)}<span>${frame.lines[index]}</span></li>`).join('');
+  byId('readout').innerHTML = `步骤 <strong>${pad(step + 1)}</strong> / ${pad(scenario.frames.length)}`;
+  renderMotion();
+  renderButtons();
+}
+
+function renderButtons() {
+  byId('prev').disabled = step === 0;
+  byId('next').disabled = step === scenario.frames.length - 1;
+  byId('play').disabled = running && auto;
+  byId('pause').disabled = !running;
+  byId('playText').textContent = step === scenario.frames.length - 1 && progress === 1 ? '重播' : '播放';
+}
+
+function stopAnimation() {
+  cancelAnimationFrame(animation);
+  running = false;
+  lastTime = undefined;
+}
+
+function pause() {
+  stopAnimation();
+  renderMotion();
+  renderButtons();
+}
+
+function go(index, animate = false) {
+  stopAnimation();
+  step = index;
+  elapsed = 0;
+  progress = animate && !reduceMotion.matches ? 0 : 1;
+  renderStep();
+}
+
+function tick(now) {
+  if (lastTime !== undefined) elapsed += Math.min(now - lastTime,100)*Number(byId('speed').value);
+  lastTime = now;
+  const duration = reduceMotion.matches ? 0 : durationForStep();
+  progress = duration === 0 ? 1 : Math.min(elapsed / duration, 1);
+  renderMotion();
+  if (progress === 1 && (!auto || step === scenario.frames.length - 1)) {
+    pause();
+    return;
+  }
+  if (elapsed >= duration + 2100) {
+    step += 1;
+    elapsed = 0;
+    progress = reduceMotion.matches ? 1 : 0;
+    renderStep();
+  }
+  animation = requestAnimationFrame(tick);
+}
+
+function start(playAll) {
+  cancelAnimationFrame(animation);
+  running = true;
+  auto = playAll;
+  lastTime = undefined;
+  renderButtons();
+  renderMotion();
+  animation = requestAnimationFrame(tick);
+}
+
+let group=0;
+const tabs=byId('tabs'),topic=byId('topic'),item=byId('item'),spot=byId('spot');
+tabs.innerHTML=['基础换位','犯规进阶','实战判例','动态跑位'].map((s,i)=>'<button data-g="'+i+'">'+s+'</button>').join('');
+tabs.onclick=e=>{if(e.target.tagName==='BUTTON')menu(+e.target.dataset.g)};
+function menu(g,t=0,id){
+ group=g;Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',g===i));
+ topic.replaceChildren(...topics[g].map((s,i)=>new Option(s,i)));topic.value=t;items(id)
+}
+function items(id){
+ item.replaceChildren(...pool.flatMap((d,i)=>d.group===group&&d.topic==topic.value?[new Option(d.label,i)]:[]));
+ if(id!=null)item.value=id;spots()
+}
+function spots(){
+ const d=pool[item.value];
+ const opts=d.group===0&&!d.free?[['auto',d.n?'按手册原图':'按吹罚侧示例'],...['t','o'].flatMap((v,i)=>['边线','端线 · 三分线内','端线 · 底角'].map((s,k)=>[v+'sio'[k],(d.rev?'后场':'前场')+' · '+(i?'对侧':'技术台侧')+s]))]:[['auto',d.n?'按手册原图':'按案例条件']];
+ spot.replaceChildren(...opts.map(([v,s])=>new Option(s,v)));spot.disabled=opts.length===1;reset()
+}
+topic.onchange=()=>items();item.onchange=spots;spot.onchange=reset;
+function reason(){return scenario.explain}
+function reset(){
+ const d=pool[item.value];scenario=build(d,spot.value);
+ byId('caseId').textContent=d.n?(spot.value==='auto'?'图 ':'推演 · 参考图 ')+d.n:'案例 '+pad(+item.value+1);
+ byId('caseTitle').textContent=scenario.caseLabel+' / '+(d.n?d.label.split('　')[1]:d.label);
+ byId('steps').innerHTML=scenario.frames.map((f,i)=>'<li><button data-step="'+i+'"><span class="step-num">'+pad(i+1)+'</span>'+f.title+'</button></li>').join('');
+ byId('finalList').innerHTML=roles.map(r=>'<li>'+refereeMarkup(r)+name[r]+' → '+name[scenario.final[r].role]+'</li>').join('');
+ byId('seek').max=(scenario.frames.length-1)*100;
+ const link=byId('refCode');
+ link.textContent=(d.n?'手册图 '+d.n:scenario.rule||'手册第 '+scenario.page+' 页')+' ↗';
+ link.href=document.querySelector(scenario.rule?'.foot div a':'.foot div a:last-child').href.split('#')[0]+'#page='+scenario.page;
+ byId('why').textContent=reason();byId('zone').setAttribute('aria-pressed','false');go(0);document.querySelector('.notes').scrollTop=0
+}
+byId('indexBtn').onclick=()=>{
+ pause();content.innerHTML='<h2>手册 §3.2　逐图演练</h2><p>按第 52–57 页排列。选择图号载入演练，点击流程区的手册链接查看原图。</p>'+['单哨 · 前场发球','双哨 · 前场发球','单哨 · 罚球','双哨 · 罚球','新后场发球','另一端罚球'].map((s,i)=>'<p>'+s+'</p><div class="grid">'+pool.slice(i*6,i*6+6).map(d=>'<button data-n="'+d.n+'">图 '+d.n+'</button>').join('')+'</div>').join('');
+ content.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const i=b.dataset.n-60,d=pool[i];modal.close();menu(d.group,d.topic,i)});modal.showModal()
+};
+
+byId('steps').addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (button) go(Number(button.dataset.step));
+});
+byId('prev').addEventListener('click', () => go(step - 1));
+byId('next').addEventListener('click', () => { go(step + 1, true); start(false); });
+byId('play').addEventListener('click', () => {
+  if (step === scenario.frames.length - 1 && progress === 1) go(0);
+  if (progress === 1) go(step + 1, true);
+  start(true);
+});
+byId('pause').addEventListener('click', pause);
+function durationForStep(){return scenario.full?1850:1150}
+let delays={},bendBall=0;
+function timed(r,t){let v=delays[r]||0;return Math.max(0,Math.min(1,(t-Math.max(v,0))/(1-Math.abs(v))))}
+function coords(r,t){
+ const p=paths[r],u=timed(r,t),v=1-u;
+ return p?point(v*v*p.from.x+2*v*u*p.control.x+u*u*p.to.x,v*v*p.from.y+2*v*u*p.control.y+u*u*p.to.y):scenario.frames[step].state[r]
+}
+function ballAt(t){
+ const a=scenario.frames[Math.max(step-1,0)].ball,b=scenario.frames[step].ball;
+ const x=b.x-a.x,y=b.y-a.y,q=bendBall*4*t*(1-t)/(Math.hypot(x,y)||1);
+ return point(a.x+x*t-y*q,a.y+y*t+x*q)
+}
+function plan(){
+ delays={};bendBall=0;
+ const samples=Array.from({length:41},(_,i)=>i/40);
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const safe=t=>{let [a,b,c]=roles.map(r=>coords(r,t));return Math.min(dist(a,b),dist(a,c),dist(b,c))>43};
+ if(!samples.every(safe)){
+ outer:for(let v of [.18,.32,.47,.6])for(let r of roles)for(let k of roles)if(r!==k){delays={[r]:v,[k]:-v};if(samples.every(safe))break outer}
+ }
+ if(!samples.every(safe)){
+ outer:for(const r of roles){
+ const p=paths[r];if(!p)continue;
+ const old=p.control;
+ for(const dx of [60,-60,110,-110])for(const dy of [0,60,-60]){
+ p.control=point(old.x+dx,old.y+dy);delays={};
+ if(samples.every(safe))break outer
+ }
+ p.control=old
+ }
+ }
+ let best=-1,bend=0;
+ for(const h of [0,35,-35,70,-70,120,-120,160,-160]){
+ bendBall=h;let score=1000;
+ for(const t of samples){const b=ballAt(t);if(b.y<11||b.y>514||b.x<12||b.x>(scenario.full?1035:638)){score=-2;break}
+ for(const r of roles){const a=coords(r,t);score=Math.min(score,dist(a,b),dist(point(a.x,a.y+(a.y>475?-28:27)),b))}}
+ if(score>best){best=score;bend=h}if(score>=25)break
+ }
+ bendBall=bend
+}
+function zones(){
+ if(byId('zone').getAttribute('aria-pressed')!=='true')return '';
+ const f=scenario.frames[step],s=f.state,rev=f.directionChanged;
+ const col=r=>color(who(s,r)),side=s[who(s,'L')].side;
+ const tr='translate('+(rev?916:132)+' '+(side===tab?470:50)+') scale('+(rev?-1:1)+' '+(side===tab?-1:1)+')';
+ const path=(r,d)=>'<path d="'+d+'" fill="'+col(r)+'" opacity=".23"/>';
+ let z='';
+ if(f.phase==='boundary')z=['L','T','C'].map((r,i)=>'<path stroke="'+col(r)+'" stroke-width="6" fill="none" d="'+['M0 0V420','M0 0H392V420','M0 420H392'][i]+'"/>').join('');
+ else if(f.phase==='free')z=path('L','M12 210H165V298H12Z')+path('C','M12 122H185V210H12Z')+path('T','M210 10H380V406H210Z');
+ else if(f.phase==='transition'||f.phase==='back')z=path('L','M0 0H340V210H0Z')+path('T','M340 0H784V210H340Z')+path('C','M0 210H784V420H0Z');
+ else z=path('L','M0 50H160L194 272H0Z')+path('T','M0 0H392V210L194 210L160 50H0Z')+path('C','M0 160H168L194 210H392V420H0Z')+'<rect x="10" y="169" width="148" height="93" fill="none" stroke="white" stroke-dasharray="6 5"/>';
+ return '<g transform="'+tr+'">'+z+'</g>'
+}
+function updateBoard(f){
+ const t=progress;
+ byId('seek').value=step?Math.round(100*(step-1+t)):0;
+ const face=byId('face');face.toggleAttribute('hidden',!f.report);
+ if(f.report){const a=coords(scenario.report,t);face.setAttribute('transform','translate('+a.x+' '+(a.y+42)+') rotate('+(-Math.atan2(524-a.x,500-a.y)*180/Math.PI)+')')}
+ byId('hint').textContent=byId('zone').getAttribute('aria-pressed')==='true'?({boundary:'出界责任线',free:'罚球分工',back:'后场协防',transition:'转换覆盖',front:'虚线框为共同覆盖区'}[f.phase]+' · 示意'):f.report?'▼ 面向技术台':'';
+ let {x,y}=ballAt(t);
+ for(let i=0;i<3;i++)for(const r of roles){
+ const a=coords(r,t);for(const yy of [a.y,a.y+(a.y>475?-28:27)]){
+ const dx=x-a.x,dy=y-yy,l=Math.hypot(dx,dy);
+ if(l<25){x=a.x+(l?dx/l:1)*25;y=yy+(l?dy/l:0)*25}
+ }}
+ byId('ball').setAttribute('transform','translate('+x+' '+y+') rotate('+(360*t)+')');
+
+ const label=document.querySelector('.event-label');
+ if(label){
+ const boxes=roles.map(r=>markers[r].transform.baseVal.getItem(0).matrix).map(v=>[v.e-22,v.f-(v.f>475?40:18),v.e+22,v.f+(v.f>475?18:40)]);
+ boxes.push([x-11,y-11,x+11,y+11],[310,110,455,150],[312,226,370,252],[145,226,185,250],[410,16,455,42],[173,472,292,502]);
+ const e=f.event;
+ for(const [dx,dy] of [[15,-12],[-59,-12],[16,24],[-59,24],[-22,-27],[-22,44],[32,-34],[-76,-34],[30,52],[-72,52]]){
+ const l=e.x+dx,h=e.y+dy;
+ if(h<19||h>516||boxes.some(([a,b,c,d])=>l+45>a&&l-3<c&&h+6>b&&h-16<d))continue;
+ label.setAttribute('x',dx);label.setAttribute('y',dy);break
+ }
+ }
+}
+byId('zone').onclick=()=>{const z=byId('zone');z.setAttribute('aria-pressed',z.getAttribute('aria-pressed')!=='true');byId('areas').innerHTML=zones();renderMotion()};
+byId('seek').oninput=e=>{
+ const v=+e.target.value/100;
+ go(Math.ceil(v));progress=v%1||1;elapsed=durationForStep()*progress;renderMotion();renderButtons()
+};
+const modal=byId('modal'),content=byId('content');
+byId('close').onclick=()=>modal.close();
+byId('compare').onclick=()=>{
+ pause();
+ const snapshot=(state,title,i)=>{
+ const svg=court.cloneNode(true);
+ svg.querySelectorAll('#tracks,#areas,#courtEvent,#direction,#ball,#face,defs marker').forEach(n=>n.remove());
+ roles.forEach(r=>{const a=state[r],g=svg.querySelector('#marker'+r);g.setAttribute('transform','translate('+a.x+' '+a.y+')');g.lastElementChild.textContent=name[a.role];g.lastElementChild.setAttribute('y',a.y>475?-28:27)});
+ svg.querySelectorAll('[id]').forEach(n=>n.id+='copy'+i);
+ svg.querySelectorAll('use').forEach(n=>n.setAttribute('href','#halfFloorcopy'+i));
+ svg.removeAttribute('id');svg.removeAttribute('aria-labelledby');svg.setAttribute('aria-label',title);
+ return '<section><h3>'+title+'</h3>'+svg.outerHTML+'<p>'+roles.map(r=>refereeName(r)+name[state[r].role]).join('　')+'</p></section>'
+ };
+ content.innerHTML='<h2>站位对比</h2><div class="pair">'+snapshot(scenario.frames[0].state,'初始站位',0)+snapshot(scenario.final,'最终站位',1)+'</div><p>'+reason()+'</p>';modal.showModal()
+};
+function question(){
+ const i=Math.floor(Math.random()*pool.length),d=pool[i];menu(d.group,d.topic,i);
+ const s=scenario,ans=roles.map(r=>name[s.final[r].role]);
+ const labels=['1 号','2 号','3 号','报告人','发球管理人','最终强侧'];
+ const opts=[...roles.map(()=>Object.values(name)),...Array(2).fill(['无',...roles.map(refereeName)]),[sideName(tab),sideName(opp)]];
+ ans.push(s.report?refereeName(s.report):'无',s.edge?refereeName(s.active):'无',sideName(s.final[who(s.final,'L')].side));
+ content.innerHTML='<h2>随机考核 · 预测最终站位</h2><p>'+s.caseLabel+'　'+d.label+'</p><p>初始为 1 号前导、2 号追踪、3 号中央。以本例最后一步为准。</p>'+labels.map((l,k)=>'<label>'+l+'<select><option value="">请选择</option>'+opts[k].map(v=>'<option>'+v+'</option>').join('')+'</select></label>'+(k===2?'<br>':'')).join('')+'<p id="result" role="status"></p><button id="check" class="primary">核对答案</button> <button id="review">回看演练</button> <button id="again">下一题</button>';
+ byId('check').onclick=()=>{let vals=Array.from(content.querySelectorAll('select'),v=>v.value);byId('result').textContent=vals.includes('')?'请先完成全部选择。':ans.filter((v,k)=>vals[k]===v).length+' / 6 正确。'+labels.map((l,k)=>l+' '+ans[k]).join('，')+'。'+reason()};
+ byId('review').onclick=()=>{modal.close();byId('play').click()};byId('again').onclick=question
+}
+
+byId('quiz').onclick=()=>{question();modal.showModal()};
+const board=byId('board');
+byId('wide').onclick=async()=>{byId('exit').hidden=false;try{await board.requestFullscreen()}catch{document.body.classList.add('teaching')}};
+function leave(){if(document.fullscreenElement)document.exitFullscreen();document.body.classList.remove('teaching');byId('exit').hidden=true}
+byId('exit').onclick=leave;
+document.onfullscreenchange=()=>{byId('exit').hidden=!document.fullscreenElement};
+document.addEventListener('keydown',e=>{
+ if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Escape'){leave();return}
+ if(e.target.matches('select,input')||e.code==='Space'&&e.target.matches('button:focus-visible')&&e.target.id!=='play'&&e.target.id!=='pause')return;
+ const id={Space:running?'pause':'play',ArrowLeft:'prev',ArrowRight:'next'}[e.code];
+ if(id){e.preventDefault();if(!e.repeat)byId(id).click()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()});
+
+menu(0);
+</script>
+</body>
+</html>
